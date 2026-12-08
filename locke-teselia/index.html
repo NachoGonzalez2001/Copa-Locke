@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Locke Teselia — Sprites por Medalla</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --slot: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    input[type="search"],
+    select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.95rem;
+    }
+
+    input[type="search"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .medals-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .medal-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+    }
+
+    .medal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .medal-title {
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .medal-count {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .sprites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .sprite-slot {
+      position: relative;
+      background: var(--slot);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      cursor: default;
+    }
+
+    .sprite-slot:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      z-index: 5;
+    }
+
+    .sprite-slot img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .sprite-slot::after {
+      content: attr(data-name);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .sprite-slot:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Locke Teselia — Pokémon por Medalla</h1>
+      <p class="subtitle">Pasá el mouse por encima de cada sprite para ver el nombre</p>
+    </header>
+
+    <div class="controls">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Buscar Pokémon por nombre..."
+        aria-label="Buscar Pokémon por nombre"
+      />
+      <select id="medalFilter" aria-label="Filtrar por medalla">
+        <option value="all">Todas las medallas</option>
+        <option value="1">1.ª medalla</option>
+        <option value="2">2.ª medalla</option>
+        <option value="3">3.ª medalla</option>
+        <option value="4">4.ª medalla</option>
+        <option value="5">5.ª medalla</option>
+        <option value="6">6.ª medalla</option>
+        <option value="7">7.ª medalla</option>
+        <option value="8">8.ª medalla</option>
+      </select>
+    </div>
+
+    <main id="medalsContainer" class="medals-stack"></main>
+  </div>
+
+  <script>
+    const SPRITE_BASE_PATH = "./sprites/pokemon/";
+
+    const DEX_ID = {
+      "Caterpie": 10,
+      "Weedle": 13,
+      "Rattata": 19,
+      "Spearow": 21,
+      "Pidgey": 16,
+      "Sentret": 161,
+      "Hoothoot": 163,
+      "Ledyba": 165,
+      "Spinarak": 167,
+      "Hoppip": 187,
+      "Zigzagoon": 263,
+      "Wurmple": 265,
+      "Poochyena": 261,
+      "Seedot": 273,
+      "Wingull": 278,
+      "Bidoof": 399,
+      "Starly": 396,
+      "Kricketot": 401,
+      "Shinx": 403,
+      "Budew": 406,
+      "Patrat": 504,
+      "Lillipup": 506,
+      "Purrloin": 509,
+      "Pidove": 519,
+      "Blitzle": 522,
+      "Pichu": 172,
+      "Magikarp": 129,
+      "Ralts": 280,
+      "Slakoth": 287,
+      "Trapinch": 328,
+      "Feebas": 349,
+
+      "Ekans": 23,
+      "Sandshrew": 27,
+      "Zubat": 41,
+      "Oddish": 43,
+      "Paras": 46,
+      "Poliwag": 60,
+      "Abra": 63,
+      "Machop": 66,
+      "Bellsprout": 69,
+      "Tentacool": 72,
+      "Geodude": 74,
+      "Slowpoke": 79,
+      "Magnemite": 81,
+      "Koffing": 109,
+      "Voltorb": 100,
+      "Krabby": 98,
+      "Tangela": 114,
+      "Mareep": 179,
+      "Wooper": 194,
+      "Dunsparce": 206,
+      "Snubbull": 209,
+      "Swinub": 220,
+      "Pineco": 204,
+      "Shuckle": 213,
+      "Teddiursa": 216,
+      "Remoraid": 223,
+      "Delibird": 225,
+      "Aipom": 190,
+      "Sunkern": 191,
+      "Girafarig": 203,
+      "Qwilfish": 211,
+      "Houndour": 228,
+      "Slugma": 218,
+      "Corsola": 222,
+      "Lotad": 270,
+      "Nincada": 290,
+      "Whismur": 293,
+      "Makuhita": 296,
+      "Electrike": 309,
+      "Gulpin": 316,
+      "Numel": 322,
+      "Carvanha": 318,
+      "Torkoal": 324,
+      "Spoink": 325,
+      "Swablu": 333,
+      "Zangoose": 335,
+      "Seviper": 336,
+      "Lunatone": 337,
+      "Solrock": 338,
+      "Barboach": 339,
+      "Corphish": 341,
+      "Baltoy": 343,
+      "Lileep": 345,
+      "Anorith": 347,
+      "Shuppet": 353,
+      "Tropius": 357,
+      "Chimecho": 358,
+      "Snorunt": 361,
+      "Buizel": 418,
+      "Shellos": 422,
+      "Buneary": 427,
+      "Bronzor": 436,
+      "Pachirisu": 417,
+      "Stunky": 434,
+      "Mime Jr.": 439,
+      "Happiny": 440,
+      "Skorupi": 451,
+      "Croagunk": 453,
+      "Carnivine": 455,
+      "Finneon": 456,
+      "Snover": 459,
+      "Cherubi": 420,
+      "Drifloon": 425,
+      "Glameow": 431,
+      "Chingling": 433,
+      "Munna": 517,
+      "Roggenrola": 524,
+      "Woobat": 527,
+      "Timburr": 532,
+      "Tympole": 535,
+      "Venipede": 543,
+      "Cottonee": 546,
+      "Petilil": 548,
+      "Sandile": 551,
+      "Darumaka": 554,
+      "Dwebble": 557,
+      "Scraggy": 559,
+      "Trubbish": 568,
+      "Minccino": 572,
+      "Yamask": 562,
+      "Tirtouga": 564,
+      "Archen": 566,
+      "Zorua": 570,
+      "Gothita": 574,
+      "Solosis": 577,
+      "Ducklett": 580,
+      "Vanillite": 582,
+      "Deerling": 585,
+      "Emolga": 587,
+      "Karrablast": 588,
+      "Shelmet": 616,
+      "Foongus": 590,
+      "Frillish": 592,
+      "Alomomola": 594,
+      "Joltik": 595,
+      "Ferroseed": 597,
+      "Klink": 599,
+      "Tynamo": 602,
+      "Elgyem": 605,
+      "Cubchoo": 613,
+      "Cryogonal": 615,
+      "Stunfisk": 618,
+      "Mienfoo": 619,
+      "Druddigon": 621,
+      "Golett": 622,
+      "Pawniard": 624,
+      "Bouffalant": 626,
+      "Rufflet": 627,
+      "Vullaby": 629,
+      "Heatmor": 631,
+      "Durant": 632,
+      "Larvesta": 636,
+      "Metapod": 11,
+      "Kakuna": 14,
+      "Pidgeotto": 17,
+      "Raticate": 20,
+      "Fearow": 22,
+      "Skiploom": 188,
+      "Flaaffy": 180,
+      "Lombre": 271,
+      "Nuzleaf": 274,
+      "Vigoroth": 288,
+      "Loudred": 294,
+      "Staravia": 397,
+      "Luxio": 404,
+      "Herdier": 507,
+      "Tranquill": 520,
+      "Pikachu": 25,
+
+      "Absol": 359,
+      "Skarmory": 227,
+      "Litwick": 607,
+      "Yanma": 193,
+      "Murkrow": 198,
+      "Misdreavus": 200,
+      "Gligar": 207,
+      "Phanpy": 231,
+      "Sableye": 302,
+      "Mawile": 303,
+      "Meditite": 307,
+      "Rotom": 479,
+      "Sigilyph": 561,
+      "Nidoran♀": 29,
+      "Nidoran♂": 32,
+      "Clefairy": 35,
+      "Vulpix": 37,
+      "Jigglypuff": 39,
+      "Venonat": 48,
+      "Diglett": 50,
+      "Meowth": 52,
+      "Psyduck": 54,
+      "Ponyta": 77,
+      "Shellder": 90,
+      "Gastly": 92,
+      "Onix": 95,
+      "Hitmonlee": 106,
+      "Hitmonchan": 107,
+      "Rhyhorn": 111,
+      "Horsea": 116,
+      "Staryu": 120,
+      "Mr. Mime": 122,
+      "Scyther": 123,
+      "Jynx": 124,
+      "Electabuzz": 125,
+      "Magmar": 126,
+      "Pinsir": 127,
+      "Tauros": 128,
+      "Eevee": 133,
+      "Porygon": 137,
+      "Omanyte": 138,
+      "Kabuto": 140,
+      "Aerodactyl": 142,
+      "Togepi": 175,
+      "Togetic": 176,
+      "Riolu": 447,
+      "Hippopotas": 449,
+      "Mantyke": 458,
+      "Arbok": 24,
+      "Sandslash": 28,
+      "Golbat": 42,
+      "Gloom": 44,
+      "Poliwhirl": 61,
+      "Kadabra": 64,
+      "Machoke": 67,
+      "Weepinbell": 70,
+      "Graveler": 75,
+      "Haunter": 93,
+      "Kirlia": 281,
+      "Quilava": 156,
+      "Croconaw": 159,
+      "Bayleef": 153,
+      "Quagsire": 195,
+      "Granbull": 210,
+      "Piloswine": 221,
+      "Nosepass": 299,
+      "Vibrava": 329,
+      "Sealeo": 364,
+      "Roselia": 315,
+      "Dusclops": 356,
+      "Krokorok": 552,
+      "Gurdurr": 533,
+      "Palpitoad": 536,
+      "Whirlipede": 544,
+      "Klang": 600,
+      "Lampent": 608,
+
+      "Raichu": 26,
+      "Butterfree": 12,
+      "Beedrill": 15,
+      "Venomoth": 49,
+      "Dugtrio": 51,
+      "Persian": 53,
+      "Golduck": 55,
+      "Primeape": 57,
+      "Dewgong": 87,
+      "Muk": 89,
+      "Hypno": 97,
+      "Kingler": 99,
+      "Electrode": 101,
+      "Marowak": 105,
+      "Seaking": 119,
+      "Furret": 162,
+      "Noctowl": 164,
+      "Ledian": 166,
+      "Ariados": 168,
+      "Lanturn": 171,
+      "Natu": 177,
+      "Xatu": 178,
+      "Marill": 183,
+      "Azumarill": 184,
+      "Sudowoodo": 185,
+      "Jumpluff": 189,
+      "Sunflora": 192,
+      "Espeon": 196,
+      "Umbreon": 197,
+      "Vaporeon": 134,
+      "Jolteon": 135,
+      "Flareon": 136,
+      "Glaceon": 471,
+      "Leafeon": 470,
+      "Wobbuffet": 202,
+      "Forretress": 205,
+      "Gliscor": 472,
+      "Steelix": 208,
+      "Ursaring": 217,
+      "Magcargo": 219,
+      "Octillery": 224,
+      "Mantine": 226,
+      "Houndoom": 229,
+      "Donphan": 232,
+      "Stantler": 234,
+      "Smeargle": 235,
+      "Tyrogue": 236,
+      "Hitmontop": 237,
+      "Miltank": 241,
+      "Linoone": 264,
+      "Beautifly": 267,
+      "Dustox": 269,
+      "Ludicolo": 272,
+      "Shiftry": 275,
+      "Swellow": 277,
+      "Pelipper": 279,
+      "Masquerain": 284,
+      "Breloom": 286,
+      "Ninjask": 291,
+      "Shedinja": 292,
+      "Exploud": 295,
+      "Hariyama": 297,
+      "Azurill": 298,
+      "Delcatty": 301,
+      "Medicham": 308,
+      "Manectric": 310,
+      "Roserade": 407,
+      "Swalot": 317,
+      "Sharpedo": 319,
+      "Wailord": 321,
+      "Camerupt": 323,
+      "Grumpig": 326,
+      "Spinda": 327,
+      "Cacturne": 332,
+      "Altaria": 334,
+      "Whiscash": 340,
+      "Crawdaunt": 342,
+      "Claydol": 344,
+      "Cradily": 346,
+      "Armaldo": 348,
+      "Castform": 351,
+      "Kecleon": 352,
+      "Banette": 354,
+      "Glalie": 362,
+      "Walrein": 365,
+      "Huntail": 366,
+      "Gorebyss": 367,
+      "Relicanth": 369,
+      "Luvdisc": 370,
+      "Floatzel": 419,
+      "Gastrodon": 423,
+      "Ambipom": 424,
+      "Drifblim": 426,
+      "Lopunny": 428,
+      "Mismagius": 429,
+      "Honchkrow": 430,
+      "Purugly": 432,
+      "Bronzong": 437,
+      "Chatot": 441,
+      "Spiritomb": 442,
+      "Drapion": 452,
+      "Toxicroak": 454,
+      "Lumineon": 457,
+      "Abomasnow": 460,
+      "Lucario": 448,
+      "Stoutland": 508,
+      "Unfezant": 521,
+      "Zebstrika": 523,
+      "Boldore": 525,
+      "Gigalith": 526,
+      "Swoobat": 528,
+      "Conkeldurr": 534,
+      "Seismitoad": 537,
+      "Scolipede": 545,
+      "Whimsicott": 547,
+      "Lilligant": 549,
+      "Darmanitan": 555,
+      "Crustle": 558,
+      "Scrafty": 560,
+      "Cofagrigus": 563,
+      "Carracosta": 565,
+      "Archeops": 567,
+      "Zoroark": 571,
+      "Reuniclus": 579,
+      "Swanna": 581,
+      "Vanilluxe": 584,
+      "Sawsbuck": 586,
+      "Galvantula": 596,
+      "Ferrothorn": 598,
+      "Eelektrik": 603,
+      "Eelektross": 604,
+      "Beheeyem": 606,
+      "Beartic": 614,
+      "Mienshao": 620,
+      "Golurk": 623,
+      "Bisharp": 625,
+      "Braviary": 628,
+      "Mandibuzz": 630,
+      "Volcarona": 637,
+
+      "Lapras": 131,
+      "Gyarados": 130,
+      "Snorlax": 143,
+      "Arcanine": 59,
+      "Poliwrath": 62,
+      "Politoed": 186,
+      "Alakazam": 65,
+      "Machamp": 68,
+      "Victreebel": 71,
+      "Golem": 76,
+      "Rapidash": 78,
+      "Slowbro": 80,
+      "Slowking": 199,
+      "Magneton": 82,
+      "Cloyster": 91,
+      "Gengar": 94,
+      "Exeggutor": 103,
+      "Rhydon": 112,
+      "Chansey": 113,
+      "Kangaskhan": 115,
+      "Scizor": 212,
+      "Kingdra": 230,
+      "Porygon2": 233,
+      "Blissey": 242,
+      "Gardevoir": 282,
+      "Slaking": 289,
+      "Aggron": 306,
+      "Milotic": 350,
+      "Froslass": 478,
+
+      "Tangrowth": 465,
+      "Magnezone": 462,
+      "Rhyperior": 464,
+      "Electivire": 466,
+      "Magmortar": 467,
+      "Togekiss": 468,
+      "Weavile": 461,
+      "Mamoswine": 473,
+      "Gallade": 475,
+      "Dusknoir": 477,
+      "Porygon-Z": 474,
+      "Chandelure": 609,
+      "Klinklang": 601,
+
+      "Venusaur": 3,
+      "Charizard": 6,
+      "Blastoise": 9,
+      "Meganium": 154,
+      "Typhlosion": 157,
+      "Feraligatr": 160,
+      "Sceptile": 254,
+      "Blaziken": 257,
+      "Swampert": 260,
+      "Torterra": 389,
+      "Infernape": 392,
+      "Empoleon": 395,
+      "Serperior": 497,
+      "Emboar": 500,
+      "Samurott": 503,
+      "Nidoking": 34,
+      "Nidoqueen": 31,
+      "Clefable": 36,
+      "Ninetales": 38,
+      "Wigglytuff": 40,
+      "Vileplume": 45,
+      "Bellossom": 182,
+
+      "Axew": 610,
+      "Fraxure": 611,
+      "Haxorus": 612,
+      "Dratini": 147,
+      "Dragonair": 148,
+      "Dragonite": 149,
+      "Larvitar": 246,
+      "Pupitar": 247,
+      "Tyranitar": 248,
+      "Bagon": 371,
+      "Shelgon": 372,
+      "Salamence": 373,
+      "Beldum": 374,
+      "Metang": 375,
+      "Metagross": 376,
+      "Gible": 443,
+      "Gabite": 444,
+      "Garchomp": 445,
+      "Deino": 633,
+      "Zweilous": 634,
+      "Hydreigon": 635
+    };
+
+    const MEDALS = [
+      {
+        num: 1,
+        label: "1.ª medalla",
+        pokemon: "Caterpie, Weedle, Rattata, Spearow, Pidgey, Sentret, Hoothoot, Ledyba, Spinarak, Hoppip, Zigzagoon, Wurmple, Poochyena, Seedot, Wingull, Bidoof, Starly, Kricketot, Shinx, Budew, Patrat, Lillipup, Purrloin, Pidove, Blitzle, Pichu, Magikarp, Ralts, Slakoth, Trapinch, Feebas"
+      },
+      {
+        num: 2,
+        label: "2.ª medalla",
+        pokemon: "Ekans, Sandshrew, Zubat, Oddish, Paras, Poliwag, Abra, Machop, Bellsprout, Tentacool, Geodude, Slowpoke, Magnemite, Koffing, Voltorb, Krabby, Tangela, Mareep, Wooper, Dunsparce, Snubbull, Swinub, Pineco, Shuckle, Teddiursa, Remoraid, Delibird, Aipom, Sunkern, Girafarig, Qwilfish, Houndour, Slugma, Corsola, Lotad, Nincada, Whismur, Makuhita, Electrike, Gulpin, Numel, Carvanha, Torkoal, Spoink, Swablu, Zangoose, Seviper, Lunatone, Solrock, Barboach, Corphish, Baltoy, Lileep, Anorith, Shuppet, Tropius, Chimecho, Snorunt, Buizel, Shellos, Buneary, Bronzor, Pachirisu, Stunky, Mime Jr., Happiny, Skorupi, Croagunk, Carnivine, Finneon, Snover, Cherubi, Drifloon, Glameow, Chingling, Munna, Roggenrola, Woobat, Timburr, Tympole, Venipede, Cottonee, Petilil, Sandile, Darumaka, Dwebble, Scraggy, Trubbish, Minccino, Yamask, Tirtouga, Archen, Zorua, Gothita, Solosis, Ducklett, Vanillite, Deerling, Emolga, Karrablast, Shelmet, Foongus, Frillish, Alomomola, Joltik, Ferroseed, Klink, Tynamo, Elgyem, Cubchoo, Cryogonal, Stunfisk, Mienfoo, Druddigon, Golett, Pawniard, Bouffalant, Rufflet, Vullaby, Heatmor, Durant, Larvesta, Metapod, Kakuna, Pidgeotto, Raticate, Fearow, Skiploom, Flaaffy, Lombre, Nuzleaf, Vigoroth, Loudred, Staravia, Luxio, Herdier, Tranquill, Pikachu"
+      },
+      {
+        num: 3,
+        label: "3.ª medalla",
+        pokemon: "Absol, Skarmory, Litwick, Yanma, Murkrow, Misdreavus, Gligar, Phanpy, Sableye, Mawile, Meditite, Rotom, Sigilyph, Nidoran♀, Nidoran♂, Clefairy, Vulpix, Jigglypuff, Venonat, Diglett, Meowth, Psyduck, Ponyta, Shellder, Gastly, Onix, Hitmonlee, Hitmonchan, Rhyhorn, Horsea, Staryu, Mr. Mime, Scyther, Jynx, Electabuzz, Magmar, Pinsir, Tauros, Eevee, Porygon, Omanyte, Kabuto, Aerodactyl, Togepi, Togetic, Riolu, Hippopotas, Mantyke, Arbok, Sandslash, Golbat, Gloom, Poliwhirl, Kadabra, Machoke, Weepinbell, Graveler, Haunter, Kirlia, Quilava, Croconaw, Bayleef, Quagsire, Granbull, Piloswine, Nosepass, Vibrava, Sealeo, Roselia, Dusclops, Krokorok, Gurdurr, Palpitoad, Whirlipede, Klang, Lampent"
+      },
+      {
+        num: 4,
+        label: "4.ª medalla",
+        pokemon: "Raichu, Butterfree, Beedrill, Venomoth, Dugtrio, Persian, Golduck, Primeape, Dewgong, Muk, Hypno, Kingler, Electrode, Marowak, Seaking, Furret, Noctowl, Ledian, Ariados, Lanturn, Natu, Xatu, Marill, Azumarill, Sudowoodo, Jumpluff, Sunflora, Espeon, Umbreon, Vaporeon, Jolteon, Flareon, Glaceon, Leafeon, Wobbuffet, Forretress, Gliscor, Steelix, Qwilfish, Shuckle, Heracross, Sneasel, Ursaring, Magcargo, Corsola, Octillery, Delibird, Mantine, Houndoom, Donphan, Stantler, Smeargle, Tyrogue, Hitmontop, Miltank, Linoone, Beautifly, Dustox, Ludicolo, Shiftry, Swellow, Pelipper, Masquerain, Breloom, Ninjask, Shedinja, Exploud, Hariyama, Azurill, Delcatty, Medicham, Manectric, Roserade, Swalot, Sharpedo, Wailord, Camerupt, Grumpig, Spinda, Cacturne, Altaria, Whiscash, Crawdaunt, Claydol, Cradily, Armaldo, Castform, Kecleon, Banette, Tropius, Glalie, Walrein, Huntail, Gorebyss, Relicanth, Luvdisc, Floatzel, Gastrodon, Ambipom, Drifblim, Lopunny, Mismagius, Honchkrow, Purugly, Bronzong, Chatot, Spiritomb, Drapion, Toxicroak, Lumineon, Abomasnow, Lucario, Stoutland, Unfezant, Zebstrika, Boldore, Gigalith, Swoobat, Conkeldurr, Seismitoad, Scolipede, Whimsicott, Lilligant, Darmanitan, Crustle, Scrafty, Cofagrigus, Carracosta, Archeops, Zoroark, Reuniclus, Swanna, Vanilluxe, Sawsbuck, Galvantula, Ferrothorn, Eelektrik, Eelektross, Beheeyem, Beartic, Mienshao, Golurk, Bisharp, Braviary, Mandibuzz, Volcarona"
+      },
+      {
+        num: 5,
+        label: "5.ª medalla",
+        pokemon: "Lapras, Gyarados, Snorlax, Arcanine, Poliwrath, Politoed, Alakazam, Machamp, Victreebel, Golem, Rapidash, Slowbro, Slowking, Magneton, Cloyster, Gengar, Exeggutor, Rhydon, Chansey, Kangaskhan, Scizor, Kingdra, Porygon2, Blissey, Gardevoir, Slaking, Aggron, Milotic, Froslass"
+      },
+      {
+        num: 6,
+        label: "6.ª medalla",
+        pokemon: "Tangrowth, Magnezone, Rhyperior, Electivire, Magmortar, Togekiss, Weavile, Mamoswine, Gallade, Dusknoir, Porygon-Z, Chandelure, Klinklang"
+      },
+      {
+        num: 7,
+        label: "7.ª medalla",
+        pokemon: "Venusaur, Charizard, Blastoise, Meganium, Typhlosion, Feraligatr, Sceptile, Blaziken, Swampert, Torterra, Infernape, Empoleon, Serperior, Emboar, Samurott, Nidoking, Nidoqueen, Clefable, Ninetales, Wigglytuff, Vileplume, Bellossom, Hitmonchan, Hitmonlee, Hitmontop, Ampharos, Jumpluff, Sunflora, Azumarill, Sudowoodo, Girafarig, Forretress, Granbull, Octillery, Mantine, Houndoom, Donphan, Stantler, Smeargle, Miltank, Ludicolo, Shiftry, Swellow, Pelipper, Breloom, Exploud, Hariyama, Delcatty, Medicham, Manectric, Roserade, Swalot, Sharpedo, Wailord, Camerupt, Grumpig, Cacturne, Altaria, Whiscash, Crawdaunt, Claydol, Cradily, Armaldo, Banette, Tropius, Glalie, Walrein, Huntail, Gorebyss, Relicanth, Floatzel, Gastrodon, Ambipom, Drifblim, Lopunny, Mismagius, Honchkrow, Purugly, Bronzong, Spiritomb, Drapion, Toxicroak, Abomasnow, Lucario, Stoutland, Unfezant, Zebstrika, Gigalith, Swoobat, Conkeldurr, Seismitoad, Scolipede, Whimsicott, Lilligant, Darmanitan, Crustle, Scrafty, Cofagrigus, Carracosta, Archeops, Zoroark, Reuniclus, Swanna, Vanilluxe, Sawsbuck, Galvantula, Ferrothorn, Eelektross, Beheeyem, Beartic, Mienshao, Golurk, Bisharp, Braviary, Mandibuzz, Volcarona"
+      },
+      {
+        num: 8,
+        label: "8.ª medalla",
+        pokemon: "Axew, Fraxure, Haxorus, Dratini, Dragonair, Dragonite, Larvitar, Pupitar, Tyranitar, Bagon, Shelgon, Salamence, Beldum, Metang, Metagross, Gible, Gabite, Garchomp, Deino, Zweilous, Hydreigon"
+      }
+    ];
+
+    const container = document.getElementById("medalsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const medalFilter = document.getElementById("medalFilter");
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedMedal = medalFilter.value;
+      container.innerHTML = "";
+
+      let totalRendered = 0;
+
+      MEDALS
+        .filter(m => selectedMedal === "all" || String(m.num) === selectedMedal)
+        .forEach(medal => {
+          const names = medal.pokemon
+            .split(",")
+            .map(n => n.trim())
+            .filter(n => n && (!query || n.toLowerCase().includes(query)));
+
+          if (!names.length) return;
+          totalRendered += names.length;
+
+          const block = document.createElement("section");
+          block.className = "medal-block";
+
+          const header = document.createElement("div");
+          header.className = "medal-header";
+
+          const title = document.createElement("h2");
+          title.className = "medal-title";
+          title.textContent = medal.label;
+
+          const count = document.createElement("span");
+          count.className = "medal-count";
+          count.textContent = `${names.length} Pokémon`;
+
+          header.append(title, count);
+
+          const grid = document.createElement("div");
+          grid.className = "sprites-grid";
+
+          names.forEach(name => {
+            const id = DEX_ID[name];
+            const slot = document.createElement("div");
+            slot.className = "sprite-slot";
+            slot.setAttribute("data-name", name);
+            slot.title = name;
+
+            if (id) {
+              const img = document.createElement("img");
+              img.src = `${SPRITE_BASE_PATH}${id}.png`;
+              img.alt = name;
+              img.loading = "lazy";
+              img.onerror = () => {
+                img.remove();
+                const fallback = document.createElement("span");
+                fallback.textContent = `#${id}`;
+                fallback.style.fontSize = "0.75rem";
+                fallback.style.color = "#94a3b8";
+                slot.appendChild(fallback);
+              };
+              slot.appendChild(img);
+            } else {
+              const missing = document.createElement("span");
+              missing.textContent = "?";
+              missing.style.fontSize = "0.85rem";
+              missing.style.color = "#94a3b8";
+              slot.appendChild(missing);
+            }
+
+            grid.appendChild(slot);
+          });
+
+          block.append(header, grid);
+          container.appendChild(block);
+        });
+
+      if (!totalRendered) {
+        const empty = document.createElement("p");
+        empty.className = "empty-msg";
+        empty.textContent = "No se encontraron Pokémon con ese filtro.";
+        container.appendChild(empty);
+      }
+    }
+
+    searchInput.addEventListener("input", render);
+    medalFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
