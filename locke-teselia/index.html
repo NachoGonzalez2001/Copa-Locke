@@ -38,6 +38,39 @@
       margin-bottom: 1.5rem;
     }
 
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--accent);
+    }
+
+    .nav-link.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     h1 {
       font-size: 1.8rem;
       margin-bottom: 0.25rem;
@@ -173,6 +206,10 @@
 <body>
   <div class="container">
     <header>
+      <nav class="nav-bar" aria-label="Navegación principal">
+        <a class="nav-link active" href="./index.html">Disponibilidad por medalla</a>
+        <a class="nav-link" href="./reglas.html">Reglas y Level Cap</a>
+      </nav>
       <h1>Locke Teselia — Pokémon por Medalla</h1>
       <p class="subtitle">Pasá el mouse por encima de cada sprite para ver el nombre</p>
     </header>

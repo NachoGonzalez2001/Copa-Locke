@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Locke Teselia — Reglas y Level Cap</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1rem 3.5rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--accent);
+    }
+
+    .nav-link.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.3rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-title {
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .card-hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .leaders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .leader-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.45rem;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .leader-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .leader-medal {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .leader-sprite-box {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .leader-sprite-box img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .leader-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .leader-cap {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 0.18rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .rules-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .rule-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .rule-badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--success);
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .rule-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .rule-desc {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .helper-note {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .helper-note code {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <nav class="nav-bar" aria-label="Navegación principal">
+        <a class="nav-link" href="./index.html">Disponibilidad por medalla</a>
+        <a class="nav-link active" href="./reglas.html">Reglas y Level Cap</a>
+      </nav>
+      <h1>Locke Teselia — Reglas y Level Cap</h1>
+      <p class="subtitle">Reglas oficiales del grupo para la partida en Teselia (PokeMMO)</p>
+    </header>
+
+    <main class="section-stack">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Level Cap por líder de gimnasio (Teselia)</h2>
+          <span class="card-hint">Nivel máximo permitido según la última medalla obtenida</span>
+        </div>
+
+        <div id="leadersGrid" class="leaders-grid"></div>
+
+        <div class="helper-note">
+          Si querés cambiar la carpeta de sprites de líderes, editá <code>LEADER_SPRITE_BASE_PATH</code> dentro del <code>&lt;script&gt;</code> (por defecto apunta a <code>./sprites/leaders/</code> con nombres como <code>cilan.png</code>, <code>chilpan.png</code>, etc.).
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Reglas del Locke</h2>
+          <span class="card-hint">Formato ligero para jugar entre amigos</span>
+        </div>
+
+        <div class="rules-list">
+          <article class="rule-item">
+            <span class="rule-badge">CAPTURAS</span>
+            <h3 class="rule-heading">Primer Pokémon de cada ruta</h3>
+            <p class="rule-desc">
+              Solo podés capturar el primer Pokémon que te aparezca en cada ruta o zona nueva. Se ignoran los repetidos (si ya tenés esa especie o línea, podés seguir buscando) y los <strong>shinys</strong> tienen excepción libre.
+            </p>
+          </article>
+
+          <article class="rule-item">
+            <span class="rule-badge">MERCADO</span>
+            <h3 class="rule-heading">1 compra del mercado por medalla</h3>
+            <p class="rule-desc">
+              Por cada medalla ganada podés comprar <strong>1 Pokémon en el mercado</strong>, respetando estrictamente la lista de disponibilidad correspondiente a esa medalla en la pestaña principal.
+            </p>
+          </article>
+
+          <article class="rule-item">
+            <span class="rule-badge">MUERTE LIGERA</span>
+            <h3 class="rule-heading">Solo la primera muerte del combate es permanente</h3>
+            <p class="rule-desc">
+              Si un Pokémon se debilita, se considera muerto y no vuelve a usarse, pero <strong>solo cuenta la primera muerte ocurrida durante el combate</strong>. Es una variante más ligera de Locke pensada para hacer el recorrido más llevadero entre amigos.
+            </p>
+          </article>
+
+          <article class="rule-item">
+            <span class="rule-badge">NIVELES</span>
+            <h3 class="rule-heading">Respeto estricto al Level Cap</h3>
+            <p class="rule-desc">
+              Ningún Pokémon de tu equipo puede superar el nivel máximo del Pokémon más fuerte del próximo líder de gimnasio de Teselia (1.ª: 12, 2.ª: 18, 3.ª: 23, 4.ª: 27, 5.ª: 31, 6.ª: 34, 7.ª: 40, 8.ª: 43).
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const LEADER_SPRITE_BASE_PATH = "./sprites/leaders/";
+
+    const LEADERS = [
+      { medal: 1, medalLabel: "1.ª medalla", name: "Cilan / Chili / Cress", file: "cilan.png", maxLevel: 12 },
+      { medal: 2, medalLabel: "2.ª medalla", name: "Lenora", file: "lenora.png", maxLevel: 18 },
+      { medal: 3, medalLabel: "3.ª medalla", name: "Burgh", file: "burgh.png", maxLevel: 23 },
+      { medal: 4, medalLabel: "4.ª medalla", name: "Elesa", file: "elesa.png", maxLevel: 27 },
+      { medal: 5, medalLabel: "5.ª medalla", name: "Clay", file: "clay.png", maxLevel: 31 },
+      { medal: 6, medalLabel: "6.ª medalla", name: "Skyla", file: "skyla.png", maxLevel: 34 },
+      { medal: 7, medalLabel: "7.ª medalla", name: "Brycen", file: "brycen.png", maxLevel: 40 },
+      { medal: 8, medalLabel: "8.ª medalla", name: "Iris", file: "iris.png", maxLevel: 43 }
+    ];
+
+    const leadersGrid = document.getElementById("leadersGrid");
+
+    LEADERS.forEach(leader => {
+      const card = document.createElement("article");
+      card.className = "leader-card";
+
+      const medalEl = document.createElement("span");
+      medalEl.className = "leader-medal";
+      medalEl.textContent = leader.medalLabel;
+
+      const box = document.createElement("div");
+      box.className = "leader-sprite-box";
+
+      const img = document.createElement("img");
+      img.src = `${LEADER_SPRITE_BASE_PATH}${leader.file}`;
+      img.alt = leader.name;
+      img.loading = "lazy";
+      img.onerror = () => {
+        img.remove();
+        const fallback = document.createElement("span");
+        fallback.textContent = `#${leader.medal}`;
+        fallback.style.fontSize = "0.85rem";
+        fallback.style.fontWeight = "700";
+        fallback.style.color = "#94a3b8";
+        box.appendChild(fallback);
+      };
+      box.appendChild(img);
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "leader-name";
+      nameEl.textContent = leader.name;
+
+      const capEl = document.createElement("span");
+      capEl.className = "leader-cap";
+      capEl.textContent = `Nv. máx. ${leader.maxLevel}`;
+
+      card.append(medalEl, box, nameEl, capEl);
+      leadersGrid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
