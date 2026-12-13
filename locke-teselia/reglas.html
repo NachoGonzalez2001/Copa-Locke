@@ -279,10 +279,34 @@
           </article>
 
           <article class="rule-item">
+            <span class="rule-badge">MANADAS</span>
+            <h3 class="rule-heading">Son legales, pero hay que avisar</h3>
+            <p class="rule-desc">
+              Se pueden capturar Pokémon de las manadas que aparecen por tiempo limitado en el mapa. Esa captura es un <strong>extra</strong>: no gasta la captura de la ruta, con un máximo de <strong>una por manada y jugador</strong>. Si encontrás una, es <strong>obligatorio avisar en el grupo de WhatsApp o Discord</strong> que está disponible. Si no avisás, la captura no es válida.
+            </p>
+          </article>
+
+          <article class="rule-item">
             <span class="rule-badge">MERCADO</span>
             <h3 class="rule-heading">1 compra del mercado por medalla</h3>
             <p class="rule-desc">
-              Por cada medalla ganada podés comprar <strong>1 Pokémon en el mercado</strong>, respetando estrictamente la lista de disponibilidad correspondiente a esa medalla en la pestaña principal.
+              Por cada medalla ganada podés comprar <strong>1 Pokémon en el mercado</strong>. Podés elegir de la lista de esa medalla o de <strong>cualquier medalla anterior</strong>, siempre que el Pokémon siga libre.
+            </p>
+          </article>
+
+          <article class="rule-item">
+            <span class="rule-badge">SIN REPETIDOS</span>
+            <h3 class="rule-heading">Cada línea comprada tiene un solo dueño</h3>
+            <p class="rule-desc">
+              Al comprar un Pokémon se bloquea toda su línea evolutiva para los demás. La excepción son las <strong>variantes</strong>: si una línea tiene evoluciones distintas, cada una puede tener su dueño, como las evoluciones de Eevee o Gardevoir y Gallade. La misma evolución final no se puede repetir. Si comprás una preevolución con variantes, como Ralts o Eevee, tenés que <strong>declarar al comprarla</strong> cuál reservás; las demás quedan libres. Esta regla <strong>solo aplica a los Pokémon comprados</strong>: los capturados en Teselia no bloquean nada, y dos jugadores pueden capturar el mismo, por ejemplo Throh.
+            </p>
+          </article>
+
+          <article class="rule-item">
+            <span class="rule-badge">EVOLUCIONES</span>
+            <h3 class="rule-heading">Intercambio, piedra y amistad, según la medalla</h3>
+            <p class="rule-desc">
+              Las evoluciones por intercambio, piedra o amistad están bloqueadas hasta conseguir la medalla en la que aparece ese Pokémon. Por ejemplo, Kadabra no puede pasar a Alakazam hasta la <strong>6.ª medalla</strong>. Las evoluciones por nivel son libres, respetando el level cap.
             </p>
           </article>
 
@@ -298,7 +322,7 @@
             <span class="rule-badge">NIVELES</span>
             <h3 class="rule-heading">Respeto estricto al Level Cap</h3>
             <p class="rule-desc">
-              Ningún Pokémon de tu equipo puede superar el nivel máximo del Pokémon más fuerte del próximo líder de gimnasio de Teselia.
+              Ningún Pokémon de tu equipo puede superar el nivel máximo del Pokémon más fuerte del próximo líder de gimnasio de Teselia. Después de la 8.ª medalla, el máximo para la Liga es <strong>nivel 52</strong>, el del Reshiram o Zekrom de N.
             </p>
           </article>
         </div>
@@ -317,7 +341,8 @@
       { medal: 5, medalLabel: "5.ª medalla", name: "Clay", file: "clay.png", maxLevel: 31 },
       { medal: 6, medalLabel: "6.ª medalla", name: "Skyla", file: "skyla.png", maxLevel: 34 },
       { medal: 7, medalLabel: "7.ª medalla", name: "Brycen", file: "brycen.png", maxLevel: 40 },
-      { medal: 8, medalLabel: "8.ª medalla", name: "Iris", file: "iris.png", maxLevel: 43 }
+      { medal: 8, medalLabel: "8.ª medalla", name: "Iris", file: "iris.png", maxLevel: 43 },
+      { medal: 9, medalLabel: "Liga", name: "N", file: "N.gif", maxLevel: 52 }
     ];
 
     const leadersGrid = document.getElementById("leadersGrid");
