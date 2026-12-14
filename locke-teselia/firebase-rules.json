@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "copa": {
+      ".read": true,
+      "jugadores": {
+        "$jugador": {
+          ".write": "$jugador.matches(/^j[1-8]$/)",
+          ".validate": "newData.child('nombre').isString() && newData.child('nombre').val().length > 0 && newData.child('nombre').val().length <= 20"
+        }
+      },
+      "pokemon": {
+        "$id": {
+          ".write": true,
+          ".validate": "newData.child('jugador').isString() && newData.child('jugador').val().matches(/^j[1-8]$/) && newData.child('especie').isNumber() && newData.child('origen').isString() && newData.child('origen').val().matches(/^(compra|captura|manada)$/) && newData.child('estado').isString() && newData.child('estado').val().matches(/^(equipo|caja|muerto)$/)"
+        }
+      },
+      "reservas": {
+        "$final": {
+          ".write": "!data.exists() || !newData.exists()",
+          ".validate": "newData.isString()"
+        }
+      },
+      "compras": {
+        "$turno": {
+          ".write": "!data.exists() || !newData.exists()",
+          ".validate": "newData.isString()"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Locke Teselia — Registro de equipos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem 3.5rem;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { margin-bottom: 1.5rem; }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .nav-link {
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .nav-link:hover { border-color: var(--accent); }
+    .nav-link.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    h1 { font-size: 1.8rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.15rem; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .status {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--muted);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+    }
+
+    .status.ok { border-left-color: var(--success); }
+    .status.warn { border-left-color: var(--warning); }
+    .status.error { border-left-color: var(--danger); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+      margin: 0.9rem 0;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+
+    input, select, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      min-width: 0;
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .primary { background: var(--accent); border-color: var(--accent); color: #0f172a; font-weight: 700; }
+
+    .message { min-height: 1.4em; margin-top: 0.6rem; font-size: 0.92rem; }
+    .message.error { color: var(--danger); }
+    .message.ok { color: var(--success); }
+
+    .players {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .players .card { margin: 0; }
+    .player-head { display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; }
+    .player-name { flex: 1; font-weight: 700; font-size: 1.05rem; background: transparent; border-color: transparent; padding-left: 0.3rem; }
+    .player-name:hover { border-color: var(--border); }
+    .player-count { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+    .group-title { color: var(--muted); font-size: 0.85rem; font-weight: 600; margin: 0.8rem 0 0.35rem; }
+    .empty { color: var(--muted); font-size: 0.9rem; margin-top: 0.8rem; }
+
+    .mon {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 0.6rem;
+      padding: 0.55rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .mon img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+    .mon.dead img { filter: grayscale(1); opacity: 0.6; }
+    .mon-name { font-weight: 600; overflow-wrap: anywhere; }
+    .mon-info { color: var(--muted); font-size: 0.83rem; overflow-wrap: anywhere; }
+    .mon-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .mon-actions select, .mon-actions button { font-size: 0.8rem; padding: 0.28rem 0.45rem; }
+    .danger { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <nav class="nav-bar" aria-label="Navegación principal">
+        <a class="nav-link" href="./index.html">Disponibilidad por medalla</a>
+        <a class="nav-link" href="./reglas.html">Reglas y Level Cap</a>
+        <a class="nav-link active" href="./registro.html">Registro de equipos</a>
+      </nav>
+      <h1>Locke Teselia — Registro de equipos</h1>
+      <p class="subtitle">Anotá tus compras y capturas. Cualquiera puede editar todos los equipos.</p>
+    </header>
+
+    <p id="status" class="status" role="status">Conectando…</p>
+
+    <form id="form" class="card" autocomplete="off">
+      <h2>Registrar Pokémon</h2>
+      <div class="form-grid">
+        <label class="field">Jugador
+          <select id="player" required></select>
+        </label>
+        <label class="field">Cómo lo conseguiste
+          <select id="origin">
+            <option value="compra">Compra del mercado</option>
+            <option value="captura">Captura en ruta</option>
+            <option value="manada">Captura en manada</option>
+          </select>
+        </label>
+        <label class="field" id="medalField">Compra de la medalla
+          <select id="medal"></select>
+        </label>
+        <label class="field">Pokémon
+          <input id="species" list="speciesList" placeholder="Escribí el nombre" required />
+          <datalist id="speciesList"></datalist>
+        </label>
+        <label class="field" id="variantField" hidden>Variante que reservás
+          <select id="variant"></select>
+        </label>
+        <label class="field" id="placeField" hidden>Ruta o zona
+          <input id="place" maxlength="40" />
+        </label>
+        <label class="field">Apodo (opcional)
+          <input id="nickname" maxlength="20" />
+        </label>
+      </div>
+      <button id="submit" class="primary" type="submit" disabled>Registrar</button>
+      <p id="message" class="message" role="alert"></p>
+    </form>
+
+    <main id="players" class="players"></main>
+  </div>
+
+  <script src="./pokemon-data.js"></script>
+  <script>
+    // URL de la Realtime Database de Firebase. Vacía = modo de prueba local.
+    const DATABASE_URL = "https://locke-teselia-default-rtdb.firebaseio.com";
+    const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+    const PLAYERS = ["j1", "j2", "j3", "j4", "j5", "j6", "j7", "j8"];
+    const TEAM_SIZE = 6;
+    const STATES = { equipo: "Equipo", caja: "Caja", muerto: "Muertos" };
+
+    const NAME_BY_ID = Object.fromEntries(Object.entries(DEX_ID).map(([name, id]) => [id, name]));
+    const MEDAL_BY_NAME = {};
+    MEDALS.forEach(m => m.pokemon.split(",").forEach(n => { MEDAL_BY_NAME[n.trim()] = m.num; }));
+
+    const $ = id => document.getElementById(id);
+    let data = {};
+    let online = false;
+    let saving = false;
+    let store;
+
+    // ---------- Líneas evolutivas ----------
+    const pathsOf = name => {
+      const paths = EVOLUTION_PATHS.filter(p => p.includes(name));
+      return paths.length ? paths : [[name]];
+    };
+    const finalsOf = name => pathsOf(name).map(p => p[p.length - 1]);
+    const reserveKey = name => `f${DEX_ID[name]}`;
+    const freeFinals = name => finalsOf(name).filter(f => !(data.reservas || {})[reserveKey(f)]);
+
+    function nextEvolutions(mon) {
+      const name = NAME_BY_ID[mon.especie];
+      const reserved = mon.reserva && NAME_BY_ID[mon.reserva];
+      const next = pathsOf(name)
+        .filter(p => !reserved || p[p.length - 1] === reserved)
+        .map(p => p[p.indexOf(name) + 1])
+        .filter(Boolean);
+      return [...new Set(next)];
+    }
+
+    // ---------- Almacenamiento ----------
+    function createLocalStore(onData, onStatus) {
+      const KEY = "copa-locke-prueba";
+      const read = () => JSON.parse(localStorage.getItem(KEY) || "{}");
+      onStatus(true, "warn", "Modo de prueba: los datos se guardan solo en este navegador y nadie más los ve.");
+      onData(read());
+      return {
+        newId: () => `p${Date.now()}${Math.random().toString(36).slice(2, 8)}`,
+        async apply(patch) {
+          const current = read();
+          for (const [path, value] of Object.entries(patch)) {
+            const keys = path.split("/");
+            if (value !== null && /^(reservas|compras)$/.test(keys[0]) && current[keys[0]]?.[keys[1]]) {
+              throw new Error("PERMISSION_DENIED");
+            }
+            const last = keys.pop();
+            const target = keys.reduce((obj, k) => (obj[k] = obj[k] || {}), current);
+            if (value === null) delete target[last];
+            else target[last] = value;
+          }
+          localStorage.setItem(KEY, JSON.stringify(current));
+          onData(current);
+        }
+      };
+    }
+
+    async function createFirebaseStore(onData, onStatus) {
+      const { initializeApp } = await import(`${FIREBASE_SDK}firebase-app.js`);
+      const db = await import(`${FIREBASE_SDK}firebase-database.js`);
+      const database = db.getDatabase(initializeApp({ databaseURL: DATABASE_URL }));
+      const root = db.ref(database, "copa");
+      let loaded = false;
+      let connected = false;
+      const report = () => {
+        if (loaded && connected) onStatus(true, "ok", "Conectado. Los cambios se ven al instante para todos.");
+        else onStatus(false, "warn", "Conectando… Si tarda, revisá tu conexión a internet.");
+      };
+      db.onValue(db.ref(database, ".info/connected"), s => { connected = s.val() === true; report(); });
+      db.onValue(root, s => { loaded = true; onData(s.val() || {}); report(); },
+        () => onStatus(false, "error", "Firebase rechazó la lectura. Revisá que las reglas estén publicadas."));
+      return {
+        newId: () => db.push(db.child(root, "pokemon")).key,
+        apply: patch => db.update(root, patch)
+      };
+    }
+
+    // ---------- Acciones ----------
+    const playerName = id => data.jugadores?.[id]?.nombre || `Jugador ${id.slice(1)}`;
+    const monsOf = id => Object.entries(data.pokemon || {}).filter(([, m]) => m.jugador === id);
+    const teamCount = id => monsOf(id).filter(([, m]) => m.estado === "equipo").length;
+
+    function showMessage(text, type = "") {
+      $("message").textContent = text;
+      $("message").className = `message ${type}`;
+    }
+
+    async function save(patch, okText) {
+      if (!online || saving) return false;
+      saving = true;
+      $("submit").disabled = true;
+      try {
+        await store.apply(patch);
+        showMessage(okText, "ok");
+        return true;
+      } catch (error) {
+        console.error(error);
+        showMessage(/permission/i.test(`${error.code} ${error.message}`)
+          ? "No se guardó: otra persona se adelantó con ese Pokémon o esa compra, o faltan publicar las reglas de Firebase."
+          : "No se guardó. Probá de nuevo.", "error");
+        return false;
+      } finally {
+        saving = false;
+        render();
+      }
+    }
+
+    function purchaseProblem(name, medal) {
+      if (MEDAL_BY_NAME[name] > medal) return `${name} recién se puede comprar desde la ${MEDAL_BY_NAME[name]}.ª medalla.`;
+      if (!freeFinals(name).length) return `${name} no está disponible: su línea ya tiene dueño.`;
+      return "";
+    }
+
+    $("form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const typed = $("species").value.trim().toLowerCase();
+      const name = Object.keys(DEX_ID).find(n => n.toLowerCase() === typed);
+      if (!name) return showMessage("Elegí un Pokémon de la lista.", "error");
+
+      const player = $("player").value;
+      const origin = $("origin").value;
+      const id = store.newId();
+      const mon = {
+        jugador: player,
+        especie: DEX_ID[name],
+        origen: origin,
+        estado: teamCount(player) < TEAM_SIZE ? "equipo" : "caja",
+        creado: Date.now()
+      };
+      const nickname = $("nickname").value.trim();
+      if (nickname) mon.apodo = nickname;
+      const patch = { [`pokemon/${id}`]: mon };
+
+      if (origin === "compra") {
+        const medal = Number($("medal").value);
+        if (!medal) return showMessage(`${playerName(player)} ya usó las 8 compras.`, "error");
+        const problem = purchaseProblem(name, medal);
+        if (problem) return showMessage(problem, "error");
+        const free = freeFinals(name);
+        const final = free.length === 1 ? free[0] : $("variant").value;
+        if (!free.includes(final)) return showMessage("Elegí qué variante reservás.", "error");
+        mon.medalla = medal;
+        mon.reserva = DEX_ID[final];
+        patch[`reservas/${reserveKey(final)}`] = id;
+        patch[`compras/${player}_m${medal}`] = id;
+      } else {
+        const place = $("place").value.trim();
+        if (!place) return showMessage("Indicá en qué ruta o zona lo capturaste.", "error");
+        mon.lugar = place;
+      }
+
+      if (await save(patch, `${name} quedó registrado para ${playerName(player)}.`)) {
+        ["species", "nickname", "place"].forEach(f => { $(f).value = ""; });
+        renderForm();
+      }
+    });
+
+    function removeMon(id, mon) {
+      const name = NAME_BY_ID[mon.especie];
+      const extra = mon.origen === "compra" ? " La compra y su línea vuelven a quedar libres." : "";
+      if (!confirm(`¿Borrar a ${name} de ${playerName(mon.jugador)}?${extra}`)) return;
+      const patch = { [`pokemon/${id}`]: null };
+      if (mon.origen === "compra") {
+        patch[`reservas/f${mon.reserva}`] = null;
+        patch[`compras/${mon.jugador}_m${mon.medalla}`] = null;
+      }
+      save(patch, `${name} fue borrado.`);
+    }
+
+    function changeState(id, mon, state) {
+      if (state === "equipo" && teamCount(mon.jugador) >= TEAM_SIZE) {
+        showMessage(`${playerName(mon.jugador)} ya tiene ${TEAM_SIZE} Pokémon en el equipo.`, "error");
+        return renderPlayers();
+      }
+      save({ [`pokemon/${id}/estado`]: state }, "Cambio guardado.");
+    }
+
+    // ---------- Pantalla ----------
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function fillSelect(select, options) {
+      const previous = select.value;
+      select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+      if (options.some(([value]) => String(value) === previous)) select.value = previous;
+    }
+
+    function renderForm() {
+      const isPurchase = $("origin").value === "compra";
+      fillSelect($("player"), PLAYERS.map(p => [p, playerName(p)]));
+
+      const used = data.compras || {};
+      const medals = MEDALS.map(m => m.num).filter(n => !used[`${$("player").value}_m${n}`]);
+      fillSelect($("medal"), medals.length ? medals.map(n => [n, `${n}.ª medalla`]) : [["", "Sin compras libres"]]);
+
+      $("medalField").hidden = !isPurchase;
+      $("placeField").hidden = isPurchase;
+
+      const medal = Number($("medal").value);
+      const names = Object.keys(DEX_ID).filter(n => !isPurchase || !purchaseProblem(n, medal));
+      $("speciesList").replaceChildren(...names.map(n => new Option(n, n)));
+
+      const typed = $("species").value.trim().toLowerCase();
+      const name = Object.keys(DEX_ID).find(n => n.toLowerCase() === typed);
+      const free = isPurchase && name ? freeFinals(name) : [];
+      $("variantField").hidden = free.length < 2;
+      fillSelect($("variant"), [["", "Elegí una"], ...free.map(f => [f, f])]);
+
+      $("submit").disabled = !online || saving;
+    }
+
+    function renderMon(id, mon) {
+      const name = NAME_BY_ID[mon.especie] || `#${mon.especie}`;
+      const row = el("div", `mon${mon.estado === "muerto" ? " dead" : ""}`);
+      const img = el("img");
+      img.src = `./sprites/pokemon/${mon.especie}.png`;
+      img.alt = "";
+      img.loading = "lazy";
+
+      const body = el("div");
+      body.append(el("div", "mon-name", mon.apodo ? `${mon.apodo} (${name})` : name));
+      let info = mon.origen === "compra"
+        ? `Compra de la ${mon.medalla}.ª medalla`
+        : `${mon.origen === "manada" ? "Manada" : "Captura"}: ${mon.lugar || "sin zona"}`;
+      if (mon.reserva && mon.reserva !== mon.especie) info += ` · Reserva a ${NAME_BY_ID[mon.reserva]}`;
+      body.append(el("div", "mon-info", info));
+
+      const actions = el("div", "mon-actions");
+      const state = el("select");
+      state.setAttribute("aria-label", `Estado de ${name}`);
+      fillSelect(state, [["equipo", "En el equipo"], ["caja", "En la caja"], ["muerto", "Muerto"]]);
+      state.value = mon.estado;
+      state.disabled = !online;
+      state.addEventListener("change", () => changeState(id, mon, state.value));
+      actions.append(state);
+
+      nextEvolutions(mon).forEach(next => {
+        const button = el("button", "", `Evolucionar a ${next}`);
+        button.type = "button";
+        button.disabled = !online;
+        button.addEventListener("click", () =>
+          save({ [`pokemon/${id}/especie`]: DEX_ID[next] }, `${name} evolucionó a ${next}.`));
+        actions.append(button);
+      });
+
+      const remove = el("button", "danger", "Borrar");
+      remove.type = "button";
+      remove.disabled = !online;
+      remove.setAttribute("aria-label", `Borrar a ${name}`);
+      remove.addEventListener("click", () => removeMon(id, mon));
+      actions.append(remove);
+
+      body.append(actions);
+      row.append(img, body);
+      return row;
+    }
+
+    function renderPlayers() {
+      // No redibujar mientras alguien escribe un nombre: perdería lo tipeado.
+      if (document.activeElement?.classList.contains("player-name")) return;
+      $("players").replaceChildren(...PLAYERS.map(player => {
+        const mons = monsOf(player).sort((a, b) => (a[1].creado || 0) - (b[1].creado || 0));
+        const card = el("section", "card");
+        const head = el("div", "player-head");
+        const name = el("input", "player-name");
+        name.value = playerName(player);
+        name.maxLength = 20;
+        name.disabled = !online;
+        name.setAttribute("aria-label", `Nombre del jugador ${player.slice(1)}`);
+        name.addEventListener("keydown", e => { if (e.key === "Enter") name.blur(); });
+        name.addEventListener("blur", () => {
+          const value = name.value.trim();
+          if (value && value !== playerName(player)) save({ [`jugadores/${player}`]: { nombre: value } }, "Nombre guardado.");
+          else setTimeout(renderPlayers);
+        });
+        const bought = mons.filter(([, m]) => m.origen === "compra").length;
+        head.append(name, el("span", "player-count", `${bought}/8 compras`));
+        card.append(head);
+
+        Object.entries(STATES).forEach(([state, label]) => {
+          const group = mons.filter(([, m]) => m.estado === state);
+          if (!group.length) return;
+          card.append(el("h3", "group-title", `${label} (${group.length}${state === "equipo" ? `/${TEAM_SIZE}` : ""})`));
+          group.forEach(([id, mon]) => card.append(renderMon(id, mon)));
+        });
+        if (!mons.length) card.append(el("p", "empty", "Todavía no registró ningún Pokémon."));
+        return card;
+      }));
+    }
+
+    function render() {
+      renderForm();
+      renderPlayers();
+    }
+
+    ["player", "origin", "medal"].forEach(id => $(id).addEventListener("change", renderForm));
+    $("species").addEventListener("input", renderForm);
+
+    const onData = value => { data = value; render(); };
+    const onStatus = (isOnline, type, text) => {
+      online = isOnline;
+      $("status").className = `status ${type}`;
+      $("status").textContent = text;
+      render();
+    };
+
+    (async () => {
+      try {
+        store = DATABASE_URL ? await createFirebaseStore(onData, onStatus) : createLocalStore(onData, onStatus);
+      } catch (error) {
+        console.error(error);
+        onStatus(false, "error", "No se pudo conectar con Firebase. Recargá la página para probar de nuevo.");
+      }
+    })();
+  </script>
+</body>
+</html>
