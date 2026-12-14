@@ -58,6 +58,7 @@
     h1 { font-size: 1.8rem; margin-bottom: 0.25rem; }
     h2 { font-size: 1.15rem; }
     .subtitle { color: var(--muted); font-size: 0.95rem; }
+    .link { color: var(--accent); }
 
     .status {
       border: 1px solid var(--border);
@@ -144,13 +145,6 @@
     .mon-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
     .mon-actions select, .mon-actions button { font-size: 0.8rem; padding: 0.28rem 0.45rem; }
     .danger { color: var(--danger); }
-
-    .turns-scroll { overflow-x: auto; margin-top: 0.8rem; }
-    .turns { width: 100%; border-collapse: collapse; font-size: 0.88rem; white-space: nowrap; }
-    .turns th, .turns td { padding: 0.4rem 0.6rem; text-align: left; border-top: 1px solid var(--border); }
-    .turns thead th { color: var(--muted); font-weight: 600; border-top: 0; }
-    .turns .done { color: var(--muted); }
-    .turns .current { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -202,26 +196,17 @@
     </form>
 
     <section class="card">
-      <h2>Orden de elección</h2>
-      <p id="turnNow" class="subtitle"></p>
-      <div class="turns-scroll" tabindex="0" role="region" aria-label="Tabla de turnos por medalla">
-        <table class="turns">
-          <thead><tr id="turnsHead"></tr></thead>
-          <tbody id="turnsBody"></tbody>
-        </table>
-      </div>
+      <h2>Turno de compra</h2>
+      <p id="turnNow"></p>
+      <p class="subtitle">El orden completo por medalla está en <a class="link" href="./reglas.html#orden">Reglas y Level Cap</a>.</p>
     </section>
 
     <main id="players" class="players"></main>
   </div>
 
   <script src="./pokemon-data.js"></script>
+  <script src="./copa.js"></script>
   <script>
-    // URL de la Realtime Database de Firebase. Vacía = modo de prueba local.
-    const DATABASE_URL = "https://locke-teselia-default-rtdb.firebaseio.com";
-    const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-
-    const PLAYERS = ["j1", "j2", "j3", "j4", "j5", "j6", "j7", "j8"];
     const TEAM_SIZE = 6;
     const STATES = { equipo: "Equipo", caja: "Caja", muerto: "Muertos" };
 
@@ -281,10 +266,7 @@
     }
 
     async function createFirebaseStore(onData, onStatus) {
-      const { initializeApp } = await import(`${FIREBASE_SDK}firebase-app.js`);
-      const db = await import(`${FIREBASE_SDK}firebase-database.js`);
-      const database = db.getDatabase(initializeApp({ databaseURL: DATABASE_URL }));
-      const root = db.ref(database, "copa");
+      const { db, database, root } = await openDatabase();
       let loaded = false;
       let connected = false;
       const report = () => {
@@ -301,7 +283,7 @@
     }
 
     // ---------- Acciones ----------
-    const playerName = id => data.jugadores?.[id]?.nombre || `Jugador ${id.slice(1)}`;
+    const playerName = id => nameOf(data, id);
     const monsOf = id => Object.entries(data.pokemon || {}).filter(([, m]) => m.jugador === id);
     const teamCount = id => monsOf(id).filter(([, m]) => m.estado === "equipo").length;
 
@@ -517,41 +499,9 @@
       }));
     }
 
-    // En cada medalla, quien eligió primero pasa al final.
-    const turnOrder = medal => PLAYERS.map((_, i) => PLAYERS[(i + medal - 1) % PLAYERS.length]);
-
-    function renderTurns() {
-      const bought = (player, medal) => Boolean(data.compras?.[`${player}_m${medal}`]);
-      const medals = MEDALS.map(m => m.num);
-      const currentMedal = medals.find(m => PLAYERS.some(p => !bought(p, m)));
-      const currentPlayer = currentMedal && turnOrder(currentMedal).find(p => !bought(p, currentMedal));
-
-      $("turnNow").textContent = currentMedal
-        ? `Le toca a ${playerName(currentPlayer)} en la ${currentMedal}.ª medalla. El ✓ marca las compras ya registradas.`
-        : "Ya se registraron todas las compras.";
-      $("turnsHead").replaceChildren(...["Medalla", ...PLAYERS.map((_, i) => `${i + 1}.º`)].map(text => {
-        const th = el("th", "", text);
-        th.scope = "col";
-        return th;
-      }));
-      $("turnsBody").replaceChildren(...medals.map(medal => {
-        const row = el("tr");
-        const label = el("th", "", `${medal}.ª`);
-        label.scope = "row";
-        row.append(label, ...turnOrder(medal).map(player => {
-          const done = bought(player, medal);
-          const isCurrent = medal === currentMedal && player === currentPlayer;
-          const cell = el("td", done ? "done" : isCurrent ? "current" : "", `${playerName(player)}${done ? " ✓" : ""}`);
-          if (isCurrent) cell.setAttribute("aria-current", "true");
-          return cell;
-        }));
-        return row;
-      }));
-    }
-
     function render() {
       renderForm();
-      renderTurns();
+      $("turnNow").textContent = turnText(data);
       renderPlayers();
     }
 

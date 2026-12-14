@@ -239,6 +239,13 @@
       color: var(--accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
+    .turns-scroll { overflow-x: auto; margin-top: 0.8rem; }
+    .turns { width: 100%; border-collapse: collapse; font-size: 0.88rem; white-space: nowrap; }
+    .turns th, .turns td { padding: 0.4rem 0.6rem; text-align: left; border-top: 1px solid var(--border); }
+    .turns thead th { color: var(--muted); font-weight: 600; border-top: 0; }
+    .turns .done { color: var(--muted); }
+    .turns .current { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -262,6 +269,21 @@
 
         <div id="leadersGrid" class="leaders-grid"></div>
 
+      </section>
+
+      <section class="card" id="orden">
+        <div class="card-header">
+          <h2 class="card-title">Orden de compra por medalla</h2>
+          <span class="card-hint">Quien elige primero pasa al final en la medalla siguiente</span>
+        </div>
+
+        <p id="turnNow" role="status">Cargando el orden…</p>
+        <div class="turns-scroll" tabindex="0" role="region" aria-label="Tabla de turnos por medalla">
+          <table class="turns">
+            <thead><tr id="turnsHead"></tr></thead>
+            <tbody id="turnsBody"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="card">
@@ -331,6 +353,7 @@
     </main>
   </div>
 
+  <script src="./copa.js"></script>
   <script>
     const LEADER_SPRITE_BASE_PATH = "./sprites/leaders/";
 
@@ -385,6 +408,52 @@
       card.append(medalEl, box, nameEl, capEl);
       leadersGrid.appendChild(card);
     });
+
+    // ---------- Orden de compra ----------
+    function tableCell(tag, text, className = "") {
+      const cell = document.createElement(tag);
+      cell.textContent = text;
+      if (className) cell.className = className;
+      return cell;
+    }
+
+    function renderTurns(data) {
+      const turn = currentTurn(data);
+      document.getElementById("turnNow").textContent =
+        `${turnText(data)} El ✓ marca las compras ya registradas.`;
+
+      document.getElementById("turnsHead").replaceChildren(
+        ...["Medalla", ...PLAYERS.map((_, i) => `${i + 1}.º`)].map(text => {
+          const th = tableCell("th", text);
+          th.scope = "col";
+          return th;
+        })
+      );
+
+      document.getElementById("turnsBody").replaceChildren(...MEDAL_NUMBERS.map(medal => {
+        const row = document.createElement("tr");
+        const label = tableCell("th", `${medal}.ª`);
+        label.scope = "row";
+        row.append(label, ...turnOrder(medal).map(player => {
+          const done = hasBought(data, player, medal);
+          const isCurrent = turn?.medal === medal && turn.player === player;
+          const cell = tableCell("td", `${nameOf(data, player)}${done ? " ✓" : ""}`,
+            done ? "done" : isCurrent ? "current" : "");
+          if (isCurrent) cell.setAttribute("aria-current", "true");
+          return cell;
+        }));
+        return row;
+      }));
+    }
+
+    const showTurnsError = error => {
+      console.error(error);
+      document.getElementById("turnNow").textContent = "No se pudo cargar el orden. Recargá la página para probar de nuevo.";
+    };
+
+    openDatabase()
+      .then(({ db, root }) => db.onValue(root, s => renderTurns(s.val() || {}), showTurnsError))
+      .catch(showTurnsError);
   </script>
 </body>
 </html>
